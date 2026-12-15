@@ -2,7 +2,7 @@
 
 This is the AX version of the demonstrator program: 8 stimulus outputs played back from a table at 1 ms resolution, an 8-channel one-relay-per-channel mux with break-before-make, a heartbeat watchdog and a safe state. The PC (MCP server) talks to it over **OPC UA**.
 
-> **Status.** `apax build` passes with 0 errors for targets `1500` and `llvm` (stc 11.7, catalog 2510). `apax hw_compile` has not passed yet: it needs the one-time security setup in step 3. Nothing has been loaded to a PLC. The PC client was tested end to end against `pc/sim_plc.py`, a Python port of the PLC logic, not against this compiled program.
+> **Status.** `apax build` passes with 0 errors for targets `1500` and `llvm` (stc 11.7, catalog 2510). `apax hw_compile` passes too, after the one-time security setup in step 3. Nothing has been loaded to a PLC. The PC client was tested end to end against `pc/sim_plc.py`, a Python port of the PLC logic, not against this compiled program.
 
 ## CPU support: read this first
 

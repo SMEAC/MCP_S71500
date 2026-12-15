@@ -9,6 +9,8 @@
 //  PIP 1 is updated by McpTickTask, so the 1 ms task reads fresh inputs at its
 //  start and its outputs become effective when it ends.
 // =============================================================================
+USING Siemens.Simatic.Tasks;
+
 CONFIGURATION McpConfiguration
     // Program cycle (OB1-like): command handshake and table validation
     TASK Main(Priority := 1);

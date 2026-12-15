@@ -1,6 +1,7 @@
 # apax / AX build output
 .apax/
 bin/
+obj/
 hwbin/
 hwc/hwc.gen/
 hwc/templates/

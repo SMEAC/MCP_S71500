@@ -88,10 +88,10 @@ PROGRAM McpMain
                 END_IF;
                 tPrev := McpSeq.t_ms[i];
                 // cs = ROL(cs,1) XOR t_ms XOR (stim<<24 | mux<<16 | flags<<8)
-                stepWord := SHL(IN := TO_DWORD(McpSeq.stim[i]), N := 24)
-                            OR SHL(IN := TO_DWORD(TO_BYTE(m)), N := 16)
-                            OR SHL(IN := TO_DWORD(McpSeq.flags[i]), N := 8);
-                cs := ROL(IN := cs, N := 1) XOR TO_DWORD(tPrev) XOR stepWord;
+                stepWord := SHL(TO_DWORD(McpSeq.stim[i]), UINT#24)
+                            OR SHL(TO_DWORD(TO_BYTE(m)), UINT#16)
+                            OR SHL(TO_DWORD(McpSeq.flags[i]), UINT#8);
+                cs := ROL(cs, UINT#1) XOR TO_DWORD(tPrev) XOR stepWord;
             END_FOR;
             IF result = E_OK THEN
                 passLen := McpSeq.passLength_ms;
@@ -100,7 +100,7 @@ PROGRAM McpMain
                 ELSIF passLen <= tPrev THEN
                     result := E_PASSLEN;
                 END_IF;
-                cs := ROL(IN := cs, N := 1) XOR TO_DWORD(McpSeq.passLength_ms);
+                cs := ROL(cs, UINT#1) XOR TO_DWORD(McpSeq.passLength_ms);
             END_IF;
             IF result = E_OK AND McpCommand.expectedChecksum <> DWORD#16#00000000
                AND McpCommand.expectedChecksum <> cs THEN
@@ -113,9 +113,9 @@ PROGRAM McpMain
 
     // ---------- execute ----------
     CASE code OF
-        0:  // NOP (handshake test)
+        UINT#0:  // NOP (handshake test)
             result := E_OK;
-        1:  // START
+        UINT#1:  // START
             IF McpStat.state = ST_RUNNING THEN
                 result := E_BUSY;
             ELSIF McpStat.state = ST_FAULT THEN
@@ -126,9 +126,9 @@ PROGRAM McpMain
                 McpMbx.startPassLen := passLen;
                 McpMbx.startReq := McpInc(McpMbx.startReq);
             END_IF;
-        2:  // STOP / SAFE STATE (always accepted)
+        UINT#2:  // STOP / SAFE STATE (always accepted)
             McpMbx.stopReq := McpInc(McpMbx.stopReq);
-        3:  // SET_STIM (static pattern, only when no sequence runs)
+        UINT#3:  // SET_STIM (static pattern, only when no sequence runs)
             IF McpStat.state = ST_RUNNING THEN
                 result := E_BUSY;
             ELSIF McpStat.state = ST_FAULT THEN
@@ -137,7 +137,7 @@ PROGRAM McpMain
                 McpMbx.stimValue := McpCommand.staticStim;
                 McpMbx.stimReq := McpInc(McpMbx.stimReq);
             END_IF;
-        4:  // SELECT_MUX (0 = all open)
+        UINT#4:  // SELECT_MUX (0 = all open)
             IF McpStat.state = ST_RUNNING THEN
                 result := E_BUSY;
             ELSIF McpStat.state = ST_FAULT THEN
@@ -148,9 +148,9 @@ PROGRAM McpMain
                 McpMbx.muxValue := McpCommand.muxChannel;
                 McpMbx.muxReq := McpInc(McpMbx.muxReq);
             END_IF;
-        5:  // VALIDATE: result already set by the validation above
+        UINT#5:  // VALIDATE: result already set by the validation above
             result := result;
-        6:  // RESET_FAULT
+        UINT#6:  // RESET_FAULT
             McpMbx.resetReq := McpInc(McpMbx.resetReq);
     ELSE
         result := E_UNKNOWN;

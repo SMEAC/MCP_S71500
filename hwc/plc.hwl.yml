@@ -20,6 +20,8 @@ Devices:
     TypeIdentifier:
       OrderNumber: '6ES7 516-3AN01-0AB0'
       Version: 'V2.9'
+    AccessProtection:
+      AccessLevel: 'NoAccess'
     Services:
     - Type: 'OpcUaServer'
       Enabled: True

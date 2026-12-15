@@ -47,7 +47,7 @@ FUNCTION_BLOCK McpMux
                 IF _goal = USINT#0 THEN
                     _phase := 0;
                 ELSE
-                    relays := SHL(IN := BYTE#16#01, N := _goal - USINT#1);   // MAKE
+                    relays := SHL(BYTE#16#01, _goal - USINT#1);   // MAKE
                     _phase := 2;
                 END_IF;
             ELSE

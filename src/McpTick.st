@@ -69,6 +69,7 @@ PROGRAM McpTick
         us : UDINT;
         settle : UINT;
         mask : BYTE;
+        stimNow : BYTE;
         goSafe : BOOL;
         outputsActive : BOOL;
         m : USINT;
@@ -84,9 +85,9 @@ PROGRAM McpTick
 
     // Inputs of this tick (DI 32, IB0 = low byte)
     di := TO_DWORD(McpIDI0)
-          OR SHL(IN := TO_DWORD(McpIDI1), N := 8)
-          OR SHL(IN := TO_DWORD(McpIDI2), N := 16)
-          OR SHL(IN := TO_DWORD(McpIDI3), N := 24);
+          OR SHL(TO_DWORD(McpIDI1), UINT#8)
+          OR SHL(TO_DWORD(McpIDI2), UINT#16)
+          OR SHL(TO_DWORD(McpIDI3), UINT#24);
 
     // Diagnostic clock (system time in ns). Only used for jitter figures and the log.
     GetSystemDateTime(value => ldt);
@@ -280,10 +281,11 @@ PROGRAM McpTick
 
     // ---- 7. Outputs (PIP 1: leave at the end of this task)
     mask := McpCfg.stimEnableMask;
-    McpQStim := (_stim AND mask) OR (McpCfg.safeStim AND NOT mask);
+    stimNow := (_stim AND mask) OR (McpCfg.safeStim AND NOT mask);
+    McpQStim := stimNow;
     McpQMux := _mux.relays;
     McpQSpare0 := TO_BYTE(McpCfg.spareOutputs AND WORD#16#00FF);
-    McpQSpare1 := TO_BYTE(SHR(IN := McpCfg.spareOutputs, N := 8));
+    McpQSpare1 := TO_BYTE(SHR(McpCfg.spareOutputs, UINT#8));
 
     // ---- 8. Status for the PC
     McpStat.state := _state;
@@ -291,8 +293,8 @@ PROGRAM McpTick
     McpStat.stepIndex := _stepIdx;
     McpStat.repeatDone := _repeatDone;
     McpStat.runId := _runId;
-    McpStat.stimOut := McpQStim;
-    McpStat.muxOut := McpQMux;
+    McpStat.stimOut := stimNow;
+    McpStat.muxOut := _mux.relays;
     McpStat.muxChannel := _mux.channel;
     McpStat.muxReady := _mux.ready;
     McpStat.inputs := di;

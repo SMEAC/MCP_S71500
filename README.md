@@ -2,13 +2,13 @@
 
 This is the AX version of the demonstrator program: 8 stimulus outputs played back from a table at 1 ms resolution, an 8-channel one-relay-per-channel mux with break-before-make, a heartbeat watchdog and a safe state. The PC (MCP server) talks to it over **OPC UA**.
 
-> **Status.** I wrote the ST and YAML without an AX installation, so they have not been compiled or loaded yet. The PC client was tested end to end against `pc/sim_plc.py`, a Python port of the PLC logic. That test covered the handshake, static outputs, mux break-before-make, sequence upload, checksum, 3 repeats, the run log, validation errors, the watchdog fault and its reset. Send me the compiler output from the first `apax build` and `apax hw_compile` and I will fix what they report.
+> **Status.** `apax build` passes with 0 errors for targets `1500` and `llvm` (stc 11.7, catalog 2510). `apax hw_compile` has not passed yet: it needs the one-time security setup in step 3. Nothing has been loaded to a PLC. The PC client was tested end to end against `pc/sim_plc.py`, a Python port of the PLC logic, not against this compiled program.
 
 ## CPU support: read this first
 
 | Item | Status in AX |
 |---|---|
-| Your CPU, most likely **CPU 1516F-3 PN/DP** (6ES7 516-3FN01-0AB0), FW V2.9 | **Not in the AX catalog.** AX lists no F-CPUs at all ([supported controllers](https://docs.industrial-operations-x.siemens.cloud/r/en-us/ax/hw-s7-1500/3.3.0/s7-1500-hardware-support-package/supported-hardware/controllers-s7-1500)) |
+| Your CPU, **CPU 1516F-3 PN/DP** (6ES7 516-3FN01-0AB0), FW V2.9 | **Not in the AX catalog.** The installed catalog lists only a newer 1516F-3 PN/DP, 6ES7 516-3FP03-0AB0 V4.1 |
 | Standard twin **CPU 1516-3 PN/DP** (6ES7 516-3AN01-0AB0), FW V2.9 | Supported. `hwc/plc.hwl.yml` uses this one |
 | DI 32x24VDC HF (6ES7 521-1BL00-0AB0) V2.1/V2.2 | Supported |
 | DQ 32x24VDC/0.5A HF (6ES7 522-1BL01-0AB0) V1.0/V1.1 | Supported |
@@ -88,7 +88,13 @@ apax hw_compile
 apax hw_load
 ```
 
-S7-1500 firmware from V3.0 onward asks for extra security setup on first load: a master password, a TLS certificate and users. See Siemens' [ae-hw-engineering](https://github.com/simatic-ax/ae-hw-engineering) scripts if it asks. On V2.9 this should not be needed, but I could not confirm it.
+Before the first `hw_compile`, set a master password once. The compiler asks for this on V2.9 too, at every access level:
+
+```
+apax hwc setup-secure-communication --input hwc --module-name PLC_1 --master-password ""
+```
+
+The empty value makes it prompt for the password. The result goes to `hwc/hwc.gen/`, which git ignores, so repeat this on every new clone. `AccessProtection` in the hwl file is `NoAccess`, the catalog template's default. Compiling or loading may also need an access password (`apax hwc set-accessprotection-password`); this is not confirmed yet.
 
 ### 4. Build and load the program
 

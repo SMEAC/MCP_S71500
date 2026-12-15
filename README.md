@@ -91,10 +91,10 @@ apax hw_load
 Before the first `hw_compile`, set a master password once. The compiler asks for this on V2.9 too, at every access level:
 
 ```
-apax hwc setup-secure-communication --input hwc --module-name PLC_1 --master-password ""
+apax hwc setup-secure-communication --input hwc --module-name PLC_1
 ```
 
-The empty value makes it prompt for the password. The result goes to `hwc/hwc.gen/`, which git ignores, so repeat this on every new clone. `AccessProtection` in the hwl file is `NoAccess`, the catalog template's default. Compiling or loading may also need an access password (`apax hwc set-accessprotection-password`); this is not confirmed yet.
+It prompts for the password: 8 to 120 characters, with a number, a lowercase and an uppercase letter. The result goes to `hwc/hwc.gen/`, which git ignores, so repeat this on every new clone. `AccessProtection` in the hwl file is `NoAccess`, the catalog template's default. Compiling or loading may also need an access password (`apax hwc set-accessprotection-password`); this is not confirmed yet.
 
 ### 4. Build and load the program
 

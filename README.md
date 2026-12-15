@@ -88,14 +88,15 @@ apax hw_compile
 apax hw_load
 ```
 
-Before the first `hw_compile`, set a master password and a CPU certificate once. The compiler asks for this on V2.9 too, at every access level:
+Before the first `hw_compile`, set a master password, a CPU certificate and a Full access password once. The compiler asks for this on V2.9 too, at every access level:
 
 ```
 apax hwc setup-secure-communication --input hwc --module-name PLC_1
-powershell -File scripts/setup-certificate.ps1
+powershell -ExecutionPolicy Bypass -File scripts/setup-certificate.ps1
+apax hwc set-accessprotection-password --input hwc --module-name PLC_1 --level FullAccess
 ```
 
-The first command prompts for the master password: 8 to 120 characters, with a number, a lowercase and an uppercase letter. The script creates a self-signed certificate, asks for a passphrase, and imports it for TLS and OPC UA. The results go to `hwc/hwc.gen/` and `certificate/`, which git ignores, so repeat both on every new clone. `AccessProtection` in the hwl file is `NoAccess`, the catalog template's default. Compiling or loading may also need an access password (`apax hwc set-accessprotection-password`); this is not confirmed yet.
+The first command prompts for the master password: 8 to 120 characters, with a number, a lowercase and an uppercase letter. The script creates a self-signed certificate, asks for a passphrase, and imports it for TLS and OPC UA. The results go to `hwc/hwc.gen/` and `certificate/`, which git ignores, so repeat all three on every new clone. `AccessProtection` in the hwl file is `NoAccess`, the catalog template's default. That level requires the Full access password set by the last command, which is also needed to download.
 
 ### 4. Build and load the program
 

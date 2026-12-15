@@ -5,14 +5,15 @@ type: app
 description: 1 ms output sequencer and 8-channel break-before-make relay mux, controlled via OPC UA
 targets:
   - "1500"
-  - "llvm"          # lets you run unit tests on the PC
+  - "llvm" # lets you run unit tests on the PC
 catalogs:
-  "@ax/simatic-ax": ^2510.0.0     # use the catalog version your AX installation offers
+  "@ax/simatic-ax": ^2510.0.0 # use the catalog version your AX installation offers
 dependencies:
-  "@ax/simatic-clocks": ^11.0.14  # GetSystemDateTime (timing diagnostics only)
-  "@ax/simatic-tasks": ^11.0.2    # CyclicInterrupt task type for the 1 ms task
+  "@ax/simatic-clocks": ^11.0.14 # GetSystemDateTime (timing diagnostics only)
+  "@ax/simatic-tasks": ^11.0.2 # CyclicInterrupt task type for the 1 ms task
 devDependencies:
   "@ax/sdk": ^2510.0.0
+  "@ax/pc-identifier": ^1.3.0
 
 variables:
   APAX_BUILD_ARGS:

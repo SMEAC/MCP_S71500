@@ -1,0 +1,159 @@
+# MCP sequencer for S7-1500 with SIMATIC AX
+
+This is the AX version of the demonstrator program: 8 stimulus outputs played back from a table at 1 ms resolution, an 8-channel one-relay-per-channel mux with break-before-make, a heartbeat watchdog and a safe state. The PC (MCP server) talks to it over **OPC UA**.
+
+> **Status.** I wrote the ST and YAML without an AX installation, so they have not been compiled or loaded yet. The PC client was tested end to end against `pc/sim_plc.py`, a Python port of the PLC logic. That test covered the handshake, static outputs, mux break-before-make, sequence upload, checksum, 3 repeats, the run log, validation errors, the watchdog fault and its reset. Send me the compiler output from the first `apax build` and `apax hw_compile` and I will fix what they report.
+
+## CPU support: read this first
+
+| Item | Status in AX |
+|---|---|
+| Your CPU, most likely **CPU 1516F-3 PN/DP** (6ES7 516-3FN01-0AB0), FW V2.9 | **Not in the AX catalog.** AX lists no F-CPUs at all ([supported controllers](https://docs.industrial-operations-x.siemens.cloud/r/en-us/ax/hw-s7-1500/3.3.0/s7-1500-hardware-support-package/supported-hardware/controllers-s7-1500)) |
+| Standard twin **CPU 1516-3 PN/DP** (6ES7 516-3AN01-0AB0), FW V2.9 | Supported. `hwc/plc.hwl.yml` uses this one |
+| DI 32x24VDC HF (6ES7 521-1BL00-0AB0) V2.1/V2.2 | Supported |
+| DQ 32x24VDC/0.5A HF (6ES7 522-1BL01-0AB0) V1.0/V1.1 | Supported |
+
+Siemens' own AX safety example programs the F-CPU in TIA Portal and runs the AX program on a second, standard CPU ([ae-safety-with-tia-fplc](https://github.com/simatic-ax/ae-safety-with-tia-fplc)). Your options are:
+
+1. **Try the standard-twin configuration on your F-CPU.** It may be refused at download because the configured and real article numbers differ. Nothing is lost by trying.
+2. **Use a supported standard S7-1500**, or PLCSIM Advanced, for the AX work.
+3. **Use TIA Portal for this CPU.** The SCL version in `../plc/` needs only small changes for an S7-1500.
+
+Which article number is printed on your CPU decides this.
+
+## Project layout
+
+```
+plc-ax/
+  apax.yml                 project, dependencies and scripts
+  hwc/plc.hwl.yml          hardware: CPU, DI32 (slot 2), DQ32 (slot 3), OPC UA server, IPs
+  src/configuration.st     tasks, OPC UA globals, I/O addresses
+  src/Types.st             interface types (config, command, status, table, log)
+  src/McpMux.st            break-before-make relay FB
+  src/McpTick.st           1 ms task: playback, mux, watchdog, outputs
+  src/McpMain.st           program cycle: command handshake, table validation
+  pc/mcp_opcua.py          OPC UA client for the MCP server (asyncua)
+  pc/sim_plc.py            OPC UA PLC simulator for developing without hardware
+```
+
+## How it maps to the hardware
+
+| Signal | Address | Notes |
+|---|---|---|
+| Stimulus lines 0..7 | QB0 (DQ32 byte 0) | `McpQStim` |
+| Mux relays ch 1..8 | QB1 (DQ32 byte 1) | `McpQMux`, one-hot, bit 0 = channel 1 |
+| Spare outputs | QB2..QB3 | static, from `McpCfg.spareOutputs` |
+| Digital inputs | IB0..IB3 (DI32) | shown live in `McpStat.inputs`, and logged per step in `McpLog.inputs` |
+
+Both modules are in **process image partition 1**, which the 1 ms task `McpTickTask` updates. The task reads fresh inputs when it starts, and its outputs take effect when it ends, every millisecond. This replaces the `:P` peripheral writes of the TIA version.
+
+## What changed from the TIA version
+
+* **OPC UA instead of python-snap7.** AX has no non-optimized data blocks, and its hardware config only offers the OPC UA server, web server and syslog services. The interface variables carry `{S7.extern}` and `{OpcUa.accesslevel}` pragmas.
+* **The sequence table is four parallel arrays** (`t_ms`, `stim`, `mux`, `flags`), so each one is a single OPC UA write.
+* **The run log also records the DI32 inputs** at each step, so a sequence can check how the board under test responded.
+* **Timing figures use `GetSystemDateTime`** (package `@ax/simatic-clocks`) instead of RUNTIME. They are diagnostics only; playback timing does not depend on them.
+* The commands, error codes, checksum and state machine are unchanged.
+
+## Step by step
+
+### 0. Prerequisites
+
+* SIMATIC AX with apax and AxCode ([3-month trial, then a yearly subscription](https://www.siemens.com/en-gb/products/simatic-ax/logic-control-engineering/)).
+* An **OPC UA runtime licence "Medium"** for a CPU 1516 ([AX licensing note](https://docs.industrial-operations-x.siemens.cloud/r/en-us/ax/hw-docs/4.2.0/the-simatic-ax-hardware-declaration-language/configuration-of-plc-services/opc-ua-server-service/licensing-information)). `OpcUaPurchasedLicense: 2` in the hwl file declares it.
+* The PC on the X2 network (192.168.1.x/24), cabled directly or through its own switch. X1 (10.168.152.139) looks like a shared building network, so don't use OPC UA "NoSecurity" there.
+
+### 1. Install and check the catalog
+
+```
+cd plc-ax
+apax install
+apax hw_catalog          # writes hwc/hw_catalog.txt; check your CPU and modules are listed
+```
+
+### 2. Reconcile the hardware file with your AX version
+
+```
+apax hw_template_cpu     # generates the full CPU template for 6ES7 516-3AN01-0AB0 V2.9
+apax hw_template_di
+apax hw_template_dq
+```
+
+Compare the generated templates with `hwc/plc.hwl.yml`. Take the exact key names from the templates, especially the OPC UA parameters, the guest/anonymous access option, and the DQ module's "reaction to CPU STOP / substitute value". Set the X1 subnet mask, which I assumed to be /24.
+
+### 3. Compile and load the hardware
+
+```
+apax hw_compile
+apax hw_load
+```
+
+S7-1500 firmware from V3.0 onward asks for extra security setup on first load: a master password, a TLS certificate and users. See Siemens' [ae-hw-engineering](https://github.com/simatic-ax/ae-hw-engineering) scripts if it asks. On V2.9 this should not be needed, but I could not confirm it.
+
+### 4. Build and load the program
+
+```
+apax build
+apax sw_load
+```
+
+### 5. First test from the PC
+
+```python
+from mcp_opcua import Rig, Step, MUX_OPEN
+
+rig = Rig("opc.tcp://192.168.1.1:4840")      # add user=..., password=... if guest access is off
+print(rig.status())                          # stateName IDLE, tickCount rising ~1000/s
+rig.command(0)                               # handshake test
+
+rig.set_stim(0b0000_0101)                    # Q0.0 and Q0.2 on
+rig.select_mux(3)                            # break-before-make to channel 3, waits for muxReady
+rig.heartbeat()                              # ~1/s while outputs are active, or the watchdog trips after 2 s
+
+steps = [Step(0, 0x01, mux=1), Step(50, 0x03), Step(60, None, mux=MUX_OPEN), Step(80, 0x00)]
+cs = rig.load_sequence(steps, pass_length_ms=100)
+rig.run(repeats=10, expected_cs=cs)
+rig.wait_done()                              # sends heartbeats while it waits
+print(rig.run_log())                         # [(planned ms, measured us, DI32), ...]
+rig.stop()
+```
+
+Without the PLC: run `python pc/sim_plc.py` and connect to `opc.tcp://127.0.0.1:4840`.
+
+## OPC UA interface
+
+The client finds the nodes by browse name, so it works whatever NodeIds AX assigns. All five globals are defined in `src/configuration.st`.
+
+| Global | Access | Members (ST type) |
+|---|---|---|
+| `McpCfg` | read/write, idle only | watchdog_ms UDINT=2000, muxBreak_ms UINT=10, muxSettleDefault_ms UINT=20, muxSettle_ms ARRAY[1..8] OF UINT, safeStim BYTE, stimEnableMask BYTE=16#FF, wdLetSequenceFinish BOOL, endToSafe BOOL, tick_ms UINT=1, spareOutputs WORD |
+| `McpCommand` | read/write | heartbeat, cmdSeq (write last), cmdCode, repeats UINT; staticStim BYTE; muxChannel USINT; expectedChecksum DWORD |
+| `McpStat` | read | cmdAck, cmdResult INT, errorStep, validatedSteps, tableChecksum, state, faultCode, stepIndex, repeatDone, runId, stimOut, muxOut, muxChannel, muxReady BOOL, inputs DWORD, elapsed_ms, heartbeatAge_ms, tickCount, intervalMax_us, intervalMin_us, overruns |
+| `McpSeq` | read/write, not while RUNNING | capacity UINT=2000, stepCount UINT, passLength_ms UDINT, t_ms[0..1999] UDINT, stim[] BYTE, mux[] USINT (0 keep, 1..8, 255 open), flags[] BYTE (bit0 = keep stim) |
+| `McpLog` | read | runId, loggedSteps, passNo, t_ms[], t_us[], inputs[] DWORD |
+
+| cmdCode | Command | | cmdResult | Meaning |
+|---|---|---|---|---|
+| 0 | No-op | | 0 | OK |
+| 1 | START (validates first) | | −1 | Busy: sequence running |
+| 2 | STOP and safe state | | −2 | Fault: send RESET_FAULT |
+| 3 | SET_STIM | | −3 | stepCount 0 or > capacity |
+| 4 | SELECT_MUX | | −4 | Mux channel > 8 |
+| 5 | VALIDATE | | −5 / −6 | Step time order / step mux value (see errorStep) |
+| 6 | RESET_FAULT | | −7 / −10 | passLength too short / checksum mismatch |
+
+Checksum: `cs = ROL32(cs,1) XOR t_ms XOR (stim<<24 | mux<<16 | flags<<8)` for each step, then `cs = ROL32(cs,1) XOR passLength_ms`.
+
+## Things to verify on the first build
+
+These are the points I could not confirm from Siemens documentation without an AX installation:
+
+* The `TASK … : CyclicInterrupt := (CycleTime, PhaseOffset, ProcessImagePartition, EventPriority)` syntax. It is taken from the [AX PIP page](https://docs.industrial-operations-x.siemens.cloud/r/en-us/ax/hw-docs/4.2.0/the-simatic-ax-hardware-declaration-language/io-addresses-and-channels/process-image-partitions-pip/using-process-images-in-the-user-program). Check the allowed EventPriority range.
+* `AT %QB0` globals next to the I/O file that `hwc compile` generates. If the compiler complains about duplicate addresses, use the generated names instead.
+* `GetSystemDateTime` and its conversion to nanoseconds, copied from Siemens' [conveyor library](https://github.com/simatic-ax/conveyor). If it doesn't compile, delete those lines; only the jitter figures depend on it.
+* OPC UA array write size. Each table array is written in one call. If the server rejects 2000 elements, lower the capacity or ask me to add chunked writes.
+
+## Timing checks to do once
+
+* Run a table that toggles Q0.0 every 1 ms. Compare a scope trace with `intervalMax_us`, `intervalMin_us` and `overruns`.
+* Repeat while the MCP server polls status at its normal rate.

@@ -1,0 +1,15 @@
+# apax / AX build output
+.apax/
+bin/
+hwbin/
+hwc/hwc.gen/
+hwc/templates/
+hwc/hw_catalog.txt
+SystemConstants/
+*.lock.json
+# Python
+__pycache__/
+*.pyc
+.venv/
+# secrets
+certificate/*.p12

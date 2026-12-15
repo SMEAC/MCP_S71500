@@ -1,0 +1,76 @@
+# =============================================================================
+#  Hardware declaration: S7-1500 + DI 32 HF (slot 2) + DQ 32 HF (slot 3)
+#
+#  IMPORTANT
+#  * AX has no F-CPUs in its catalog. This file uses the standard twin of the
+#    CPU we believe you have (1516F-3 PN/DP, FW V2.9): CPU 1516-3 PN/DP,
+#    6ES7 516-3AN01-0AB0, V2.9. Put your real CPU here once you know it, and
+#    see README "CPU support" before downloading.
+#  * Regenerate the CPU and module sections from the catalog so every
+#    parameter name matches your AX version:
+#      apax hwc generate-template-file --order-number "6ES7 516-3AN01-0AB0" --version "V2.9" --output hwc/templates/cpu
+#    and copy any required keys you are missing into this file.
+#  * Check the module firmware versions on the module labels / web server.
+# =============================================================================
+Devices:
+- Name: 'mcp_rig'
+  Modules:
+  - Name: 'PLC_1'
+    TypeIdentifier:
+      OrderNumber: '6ES7 516-3AN01-0AB0'
+      Version: 'V2.9'
+    Services:
+    - Type: 'OpcUaServer'
+      Enabled: True
+      Parameters:
+        # NoSecurity only for the isolated test LAN on X2. Remove it on any shared network.
+        SecurityPolicies:
+        - 'NoSecurity'
+        - 'Basic256Sha256Sign'
+        - 'Basic256Sha256SignEncrypt'
+        Port: 4840
+    - Type: 'WebServer'
+      Enabled: False
+    Interfaces:
+    - Name: 'PROFINET_interface_1'
+      Label: 'X1'
+      Addresses:
+        Configured:
+        # Subnet mask assumed /24 - check with your network admin
+        - IPv4: '10.168.152.139/24'
+        - ProfinetDeviceName: 'mcp-rig-x1'
+    - Name: 'PROFINET_interface_2'
+      Label: 'X2'
+      Addresses:
+        Configured:
+        - IPv4: '192.168.1.1/24'
+        - ProfinetDeviceName: 'mcp-rig-x2'
+    Parameters:
+      # OPC UA runtime licence class you bought: 1516 needs "Medium" (see README)
+      OpcUaPurchasedLicense: 2
+      CycleMaximumCycleTime: 150
+      CycleCommunicationLoad: 20
+      # 1 - WarmRestartRun: start in RUN after power-on
+      StartupActionAfterPowerOn: 1
+
+  # Slot 2: DI 32x24VDC HF
+  - Name: 'DI32'
+    TypeIdentifier:
+      OrderNumber: '6ES7 521-1BL00-0AB0'
+      Version: 'V2.2'          # catalog also has V2.1
+    IoConfiguration:
+      InputAddress: '0'
+      Inputs:
+        ProcessImagePartition: 'PIP 1'
+
+  # Slot 3: DQ 32x24VDC/0.5A HF
+  - Name: 'DQ32'
+    TypeIdentifier:
+      OrderNumber: '6ES7 522-1BL01-0AB0'
+      Version: 'V1.1'          # catalog also has V1.0
+    IoConfiguration:
+      OutputAddress: '0'
+      Outputs:
+        ProcessImagePartition: 'PIP 1'
+    # Recommended: substitute value 0 on CPU STOP (relays open, stimulus low).
+    # Take the exact parameter name from the generated module template.

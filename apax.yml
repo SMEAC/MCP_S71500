@@ -1,0 +1,38 @@
+# SIMATIC AX project: MCP sequencer + relay mux demonstrator
+name: "mcp-sequencer"
+version: 0.1.0
+type: app
+description: 1 ms output sequencer and 8-channel break-before-make relay mux, controlled via OPC UA
+targets:
+  - "1500"
+  - "llvm"          # lets you run unit tests on the PC
+catalogs:
+  "@ax/simatic-ax": ^2510.0.0     # use the catalog version your AX installation offers
+dependencies:
+  "@ax/simatic-clocks": ^11.0.14  # GetSystemDateTime (timing diagnostics only)
+devDependencies:
+  "@ax/sdk": ^2510.0.0
+
+variables:
+  APAX_BUILD_ARGS:
+    - --debug
+  HW_INPUT: "hwc"
+  HW_BIN_FOLDER: "./hwbin"
+  SW_BIN_FOLDER: "./bin/1500"
+  PLC_NAME: "PLC_1"
+  # Program the PLC over the isolated X2 network
+  IP_ADDRESS: "192.168.1.1"
+
+scripts:
+  hw_catalog: hwc get-supported-devices > hwc/hw_catalog.txt
+  hw_template_cpu: apax hwc generate-template-file --order-number "6ES7 516-3AN01-0AB0" --version "V2.9" --output hwc/templates/cpu
+  hw_template_di: apax hwc generate-template-file --order-number "6ES7 521-1BL00-0AB0" --version "V2.2" --output hwc/templates/di32
+  hw_template_dq: apax hwc generate-template-file --order-number "6ES7 522-1BL01-0AB0" --version "V1.1" --output hwc/templates/dq32
+  hw_compile: hwc compile --input $HW_INPUT --output $HW_BIN_FOLDER
+  hw_load: hwld load --input $HW_BIN_FOLDER/$PLC_NAME --target $IP_ADDRESS --accept-security-disclaimer
+  sw_load: sld load --input $SW_BIN_FOLDER --target $IP_ADDRESS --restart --accept-security-disclaimer
+  all:
+    - apax hw_compile
+    - apax hw_load
+    - apax build
+    - apax sw_load

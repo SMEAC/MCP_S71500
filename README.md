@@ -15,7 +15,7 @@ This is the AX version of the demonstrator program: 8 stimulus outputs played ba
 
 **Tested on 2026-12-16:** `apax hw_load` refuses the 1516F-3: `Incompatible target ... 6ES7 516-3FN01-0AB0: load data is configured for 6ES7 516-3AN01-0AB0`. It also leaves the CPU in STOP. So `hw_load` only works with a standard CPU. The options are:
 
-1. **Hardware configuration from TIA Portal, program from AX.** Siemens documents this route. The AX software loader (`sld`) supports S7-1500 F-CPUs from FW V2.9 only with **F-activation disabled**, so no safety program can run on the CPU. In TIA Portal, configure the real CPU (V2.9) with DI32 in slot 2 and DQ32 in slot 3, the addresses and process image partition (PIP 1) from `hwc/plc.hwl.yml`, the OPC UA server with its standard SIMATIC server interface, and the IP addresses. Leave out all code blocks. Then run `apax sw_load`. Not tested yet.
+1. **Hardware configuration from TIA Portal, program from AX.** Siemens documents this route. The AX software loader (`sld`) supports S7-1500 F-CPUs from FW V2.9 only with **F-activation disabled**, so no safety program can run on the CPU. In TIA Portal, configure the real CPU (V2.9) with DI32 in slot 2 and DQ32 in slot 3, the addresses and process image partition (PIP 1) from `hwc/plc.hwl.yml`, the OPC UA server with its standard SIMATIC server interface, and the IP addresses. Leave out all code blocks. Then run `apax sw_load`. Not tested yet. Exact settings: [docs/tia-hardware-setup.md](docs/tia-hardware-setup.md).
 2. **A standard CPU 1516-3 PN/DP** (6ES7 516-3AN01-0AB0, V2.9). Then `hwc/plc.hwl.yml` can be used as it is.
 3. **TIA Portal for everything**, using an SCL version of the program. This is the route to take if the CPU needs a safety program.
 

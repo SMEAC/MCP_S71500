@@ -2,7 +2,7 @@
 
 This is the AX version of the demonstrator program: 8 stimulus outputs played back from a table at 1 ms resolution, an 8-channel one-relay-per-channel mux with break-before-make, a heartbeat watchdog and a safe state. The PC (MCP server) talks to it over **OPC UA**.
 
-> **Status.** `apax build` passes with 0 errors for targets `1500` and `llvm` (stc 11.7, catalog 2510). `apax hw_compile` passes too, after the one-time security setup in step 3. Nothing has been loaded to a PLC. The PC client was tested end to end against `pc/sim_plc.py`, a Python port of the PLC logic, not against this compiled program.
+> **Status.** `apax build` passes with 0 errors for targets `1500` and `llvm` (stc 11.7, catalog 2510). `apax hw_compile` passes too, after the one-time security setup in step 3. Nothing has been loaded to a PLC yet; the 1516F-3 refused the hardware configuration (see below). The PC client was tested end to end against `pc/sim_plc.py`, a Python port of the PLC logic, not against this compiled program.
 
 ## CPU support: read this first
 
@@ -13,13 +13,11 @@ This is the AX version of the demonstrator program: 8 stimulus outputs played ba
 | DI 32x24VDC HF (6ES7 521-1BL00-0AB0) V2.1/V2.2 | Supported |
 | DQ 32x24VDC/0.5A HF (6ES7 522-1BL01-0AB0) V1.0/V1.1 | Supported |
 
-Siemens' own AX safety example programs the F-CPU in TIA Portal and runs the AX program on a second, standard CPU ([ae-safety-with-tia-fplc](https://github.com/simatic-ax/ae-safety-with-tia-fplc)). Your options are:
+**Tested on 2026-12-16:** `apax hw_load` refuses the 1516F-3: `Incompatible target ... 6ES7 516-3FN01-0AB0: load data is configured for 6ES7 516-3AN01-0AB0`. It also leaves the CPU in STOP. So `hw_load` only works with a standard CPU. The options are:
 
-1. **Try the standard-twin configuration on your F-CPU.** It may be refused at download because the configured and real article numbers differ. Nothing is lost by trying.
-2. **Use a supported standard S7-1500**, or PLCSIM Advanced, for the AX work.
-3. **Use TIA Portal for this CPU.** The SCL version in `../plc/` needs only small changes for an S7-1500.
-
-Which article number is printed on your CPU decides this.
+1. **Hardware configuration from TIA Portal, program from AX.** Siemens documents this route. The AX software loader (`sld`) supports S7-1500 F-CPUs from FW V2.9 only with **F-activation disabled**, so no safety program can run on the CPU. In TIA Portal, configure the real CPU (V2.9) with DI32 in slot 2 and DQ32 in slot 3, the addresses and process image partition (PIP 1) from `hwc/plc.hwl.yml`, the OPC UA server with its standard SIMATIC server interface, and the IP addresses. Leave out all code blocks. Then run `apax sw_load`. Not tested yet.
+2. **A standard CPU 1516-3 PN/DP** (6ES7 516-3AN01-0AB0, V2.9). Then `hwc/plc.hwl.yml` can be used as it is.
+3. **TIA Portal for everything**, using an SCL version of the program. This is the route to take if the CPU needs a safety program.
 
 ## Project layout
 

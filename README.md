@@ -8,12 +8,13 @@ This is the AX version of the demonstrator program: 8 stimulus outputs played ba
 
 | Item | Status in AX |
 |---|---|
-| Your CPU, **CPU 1516F-3 PN/DP** (6ES7 516-3FN01-0AB0), FW V2.9 | **Not in the AX catalog.** The installed catalog lists only a newer 1516F-3 PN/DP, 6ES7 516-3FP03-0AB0 V4.1 |
-| Standard twin **CPU 1516-3 PN/DP** (6ES7 516-3AN01-0AB0), FW V2.9 | Supported. `hwc/plc.hwl.yml` uses this one |
+| Current CPU: **CPU 1516-3 PN/DP** (6ES7 516-3AN02-0AB0) | **Not listed in AX, but probably usable as a 3AN01.** Siemens' [data sheet](https://support.industry.siemens.com/teddatasheet/?format=pdf&mlfbs=6ES7516-3AN02-0AB0&language=en&caller=SIOS) says older TIA versions configure it as 6ES7 516-3AN01-0AB0. Needs FW V2.9. Not confirmed with `hw_load` yet. Fallback: hardware from TIA Portal V17 or newer, program from AX |
+| Previous CPU: **CPU 1516F-3 PN/DP** (6ES7 516-3FN01-0AB0), FW V2.9 | **Not in the AX catalog**, and it refuses `hw_load` |
+| Configured type: **CPU 1516-3 PN/DP** (6ES7 516-3AN01-0AB0), FW V2.9 | Supported. `hwc/plc.hwl.yml` uses this one |
 | DI 32x24VDC HF (6ES7 521-1BL00-0AB0) V2.1/V2.2 | Supported |
 | DQ 32x24VDC/0.5A HF (6ES7 522-1BL01-0AB0) V1.0/V1.1 | Supported |
 
-**Tested on 2026-12-16:** `apax hw_load` refuses the 1516F-3: `Incompatible target ... 6ES7 516-3FN01-0AB0: load data is configured for 6ES7 516-3AN01-0AB0`. It also leaves the CPU in STOP. So `hw_load` only works with a standard CPU. The options are:
+**Tested on 2026-12-16:** `apax hw_load` refuses the 1516F-3: `Incompatible target ... 6ES7 516-3FN01-0AB0: load data is configured for 6ES7 516-3AN01-0AB0`. It also leaves the CPU in STOP. So `hw_load` only works with a standard CPU. The options for the F-CPU were:
 
 1. **Hardware configuration from TIA Portal, program from AX.** Siemens documents this route. The AX software loader (`sld`) supports S7-1500 F-CPUs from FW V2.9 only with **F-activation disabled**, so no safety program can run on the CPU. In TIA Portal, configure the real CPU (V2.9) with DI32 in slot 2 and DQ32 in slot 3, the addresses and process image partition (PIP 1) from `hwc/plc.hwl.yml`, the OPC UA server with its standard SIMATIC server interface, and the IP addresses. Leave out all code blocks. Then run `apax sw_load`. Not tested yet. Exact settings: [docs/tia-hardware-setup.md](docs/tia-hardware-setup.md).
 2. **A standard CPU 1516-3 PN/DP** (6ES7 516-3AN01-0AB0, V2.9). Then `hwc/plc.hwl.yml` can be used as it is.

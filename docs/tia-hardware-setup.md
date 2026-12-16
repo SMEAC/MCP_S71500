@@ -1,5 +1,7 @@
 # Hardware configuration in TIA Portal V21 for the CPU 1516F-3
 
+> **Only needed for the F-CPU, or as a fallback.** For the standard CPU 6ES7 516-3AN02-0AB0, try `apax hwld load` first. If that CPU refuses the AX configuration, follow these steps with 6ES7 516-3AN02-0AB0, V2.9, and skip section 4.
+
 AX cannot configure this CPU (6ES7 516-3FN01-0AB0), so its hardware configuration comes from TIA Portal. The program still comes from AX. TIA Portal is needed once, and again only if the hardware settings change.
 
 The addresses and IP settings match `hwc/plc.hwl.yml` and `src/configuration.st`. The F-activation steps come from Siemens' *SIMATIC Safety V21.1, Configuring and Programming* manual (section 2.3). The other steps have not been checked in V21, so some names may differ slightly.

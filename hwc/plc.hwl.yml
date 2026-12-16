@@ -2,11 +2,11 @@
 #  Hardware declaration: S7-1500 + DI 32 HF (slot 2) + DQ 32 HF (slot 3)
 #
 #  IMPORTANT
-#  * The real CPU is a CPU 1516F-3 PN/DP, 6ES7 516-3FN01-0AB0, FW V2.9.
-#    AX has no F-CPUs in its catalog, so this file uses its standard twin:
-#    CPU 1516-3 PN/DP, 6ES7 516-3AN01-0AB0, V2.9. Whether the F-CPU accepts
-#    this configuration is only known after the first 'apax hw_load'
-#    (see README "CPU support").
+#  * The real CPU is a standard CPU 1516-3 PN/DP, 6ES7 516-3AN02-0AB0. AX does
+#    not list the 3AN02, so this file uses its predecessor 6ES7 516-3AN01-0AB0,
+#    V2.9. Siemens' data sheet allows that configuration for the 3AN02 in older
+#    TIA versions. Not yet confirmed with 'apax hw_load'. The CPU needs FW V2.9.
+#  * The earlier F-CPU, 6ES7 516-3FN01-0AB0, refuses this configuration.
 #  * Regenerate the CPU and module sections from the catalog so every
 #    parameter name matches your AX version:
 #      apax hwc generate-template-file --order-number "6ES7 516-3AN01-0AB0" --version "V2.9" --output hwc/templates/cpu

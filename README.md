@@ -60,7 +60,7 @@ Both modules are in **process image partition 1**, which the 1 ms task `McpTickT
 
 * SIMATIC AX with apax and AxCode ([3-month trial, then a yearly subscription](https://www.siemens.com/en-gb/products/simatic-ax/logic-control-engineering/)).
 * An **OPC UA runtime licence "Medium"** for a CPU 1516 ([AX licensing note](https://docs.industrial-operations-x.siemens.cloud/r/en-us/ax/hw-docs/4.2.0/the-simatic-ax-hardware-declaration-language/configuration-of-plc-services/opc-ua-server-service/licensing-information)). `OpcUaPurchasedLicense: 2` in the hwl file declares it.
-* The PC on the X2 network (192.168.1.x/24), cabled directly or through its own switch. X1 (10.168.152.139) looks like a shared building network, so don't use OPC UA "NoSecurity" there.
+* The PC on the same network as X1 (PLC 10.168.152.138, PC for example 10.168.152.140, mask 255.255.255.0). Connect it with a direct cable: OPC UA "NoSecurity" must not be used on a shared network.
 
 ### 1. Install and check the catalog
 
@@ -109,7 +109,7 @@ apax sw_load
 ```python
 from mcp_opcua import Rig, Step, MUX_OPEN
 
-rig = Rig("opc.tcp://192.168.1.1:4840")      # add user=..., password=... if guest access is off
+rig = Rig("opc.tcp://10.168.152.138:4840")      # add user=..., password=... if guest access is off
 print(rig.status())                          # stateName IDLE, tickCount rising ~1000/s
 rig.command(0)                               # handshake test
 

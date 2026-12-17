@@ -3,7 +3,7 @@
 # You are asked for a passphrase; nothing secret is written to the repo.
 # Needs the openssl that ships with Git for Windows.
 param(
-    [string]$Ip = "192.168.1.1",
+    [string]$Ip = "10.168.152.138",
     [string]$PlcName = "PLC_1",
     [int]$Days = 1825,
     [string]$Out = "certificate\plc.p12",

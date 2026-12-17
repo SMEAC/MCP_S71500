@@ -5,7 +5,7 @@
 #  * The real CPU is a standard CPU 1516-3 PN/DP, 6ES7 516-3AN02-0AB0. AX does
 #    not list the 3AN02, so this file uses its predecessor 6ES7 516-3AN01-0AB0,
 #    V2.9. Siemens' data sheet allows that configuration for the 3AN02 in older
-#    TIA versions. Not yet confirmed with 'apax hw_load'. The CPU needs FW V2.9.
+#    TIA versions. Not yet confirmed with 'apax hw_load'. The CPU has FW V2.9.
 #  * The earlier F-CPU, 6ES7 516-3FN01-0AB0, refuses this configuration.
 #  * Regenerate the CPU and module sections from the catalog so every
 #    parameter name matches your AX version:
@@ -26,7 +26,7 @@ Devices:
     - Type: 'OpcUaServer'
       Enabled: True
       Parameters:
-        # NoSecurity only for the isolated test LAN on X2. Remove it on any shared network.
+        # NoSecurity only while X1 is a direct cable to the PC. Remove it on any shared network.
         SecurityPolicies:
         - 'NoSecurity'
         - 'Basic256Sha256Sign'
@@ -40,7 +40,7 @@ Devices:
       Addresses:
         Configured:
         # Subnet mask assumed /24 - check with your network admin
-        - IPv4: '10.168.152.139/24'
+        - IPv4: '10.168.152.138/24'
         - ProfinetDeviceName: 'mcp-rig-x1'
     - Name: 'PROFINET_interface_2'
       Label: 'X2'

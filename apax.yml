@@ -22,8 +22,8 @@ variables:
   HW_BIN_FOLDER: "./hwbin"
   SW_BIN_FOLDER: "./bin/1500"
   PLC_NAME: "PLC_1"
-  # Program the PLC over the isolated X2 network
-  IP_ADDRESS: "192.168.1.1"
+  # Program the PLC over X1
+  IP_ADDRESS: "10.168.152.138"
 
 scripts:
   hw_catalog: hwc get-supported-devices > hwc/hw_catalog.txt

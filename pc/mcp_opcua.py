@@ -95,7 +95,7 @@ def validate(steps: list[Step], pass_length_ms: int, capacity: int = CAPACITY) -
 class Rig:
     """One OPC UA session to the PLC."""
 
-    def __init__(self, url: str = "opc.tcp://192.168.1.1:4840",
+    def __init__(self, url: str = "opc.tcp://10.168.152.138:4840",
                  user: str | None = None, password: str | None = None, timeout: float = 5):
         self.c = Client(url, timeout=timeout)
         if user:

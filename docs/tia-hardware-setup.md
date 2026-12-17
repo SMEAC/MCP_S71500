@@ -8,13 +8,13 @@ The addresses and IP settings match `hwc/plc.hwl.yml` and `src/configuration.st`
 
 ## 1. Prepare
 
-1. Connect the TIA Portal PC to the CPU's X2 port. Give its network adapter an address such as 192.168.1.20, mask 255.255.255.0. Every device needs its own address.
+1. Connect the TIA Portal PC to the CPU's X1 port. Give its network adapter an address such as 10.168.152.140, mask 255.255.255.0. Every device needs its own address.
 2. Disconnect anything on the DQ module that must not switch.
 
 ## 2. Back up what is on the CPU
 
 1. Create a new, empty project, for example `Backup_old_PLC`.
-2. Choose **Online > Upload device as new station (hardware and software)**, then select the CPU at 192.168.1.1.
+2. Choose **Online > Upload device as new station (hardware and software)**, then select the CPU at 10.168.152.138.
 3. Save and close it. Do not use this project for the new configuration.
 
 If the upload fails, make sure you no longer need the old program before you go on.
@@ -63,14 +63,14 @@ PIP 1 matters: the 1 ms task updates that partition. With "Automatic update" the
 
 | Setting | Value |
 |---|---|
-| PROFINET interface [X1] > Ethernet addresses | 10.168.152.139, mask 255.255.255.0 (the mask is an assumption; check it with your network admin) |
+| PROFINET interface [X1] > Ethernet addresses | 10.168.152.138, mask 255.255.255.0 (the mask is an assumption; check it with your network admin) |
 | PROFINET interface [X2] > Ethernet addresses | 192.168.1.1, mask 255.255.255.0 |
 | Startup > after POWER ON | Warm restart - RUN |
 | Cycle > maximum cycle time | 150 ms |
 | Communication load | 20 % |
 | OPC UA > Server > General | Activate the OPC UA server, port 4840 |
 | OPC UA > Server > server interfaces | Enable the **standard SIMATIC server interface** |
-| OPC UA > Server > Security | Allow "No security" only while X2 is a direct cable to the PC |
+| OPC UA > Server > Security | Allow "No security" only while X1 is a direct cable to the PC |
 | OPC UA > user authentication | Guest authentication on, or define a user for the PC client |
 | Runtime licenses > OPC UA | The licence you bought. A 1516 needs "Medium" |
 
@@ -79,7 +79,7 @@ Do not write any program blocks. The empty Main [OB1] can stay.
 ## 7. Compile and download
 
 1. Right-click the CPU > **Compile > Hardware (rebuild all)**. It should finish without errors.
-2. Right-click the CPU > **Download to device > Hardware configuration**. Select the Ethernet adapter connected to X2, search, and pick the CPU at 192.168.1.1.
+2. Right-click the CPU > **Download to device > Hardware configuration**. Select the Ethernet adapter connected to X1, search, and pick the CPU at 10.168.152.138.
 3. The CPU goes to STOP for the download. Read the preview before you confirm. If it lists old blocks on the CPU that will be deleted, that is expected.
 4. Let the CPU start again. The RUN LED should be green and the ERROR LED off.
 

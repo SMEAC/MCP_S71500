@@ -62,6 +62,8 @@ Both modules are in **process image partition 1**, which the 1 ms task `McpTickT
 * An **OPC UA runtime licence "Medium"** for a CPU 1516 ([AX licensing note](https://docs.industrial-operations-x.siemens.cloud/r/en-us/ax/hw-docs/4.2.0/the-simatic-ax-hardware-declaration-language/configuration-of-plc-services/opc-ua-server-service/licensing-information)). `OpcUaPurchasedLicense: 2` in the hwl file declares it.
 * The PC on the same network as X1 (PLC 10.168.152.138, PC for example 10.168.152.140, mask 255.255.255.0). Connect it with a direct cable: OPC UA "NoSecurity" must not be used on a shared network.
 
+Starting on a new PC? Follow [docs/new-pc-setup.md](docs/new-pc-setup.md).
+
 ### 1. Install and check the catalog
 
 ```
